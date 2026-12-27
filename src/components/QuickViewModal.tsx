@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
-import { Check, ShieldCheck, ShoppingBag, Truck, X } from "lucide-react";
+import { ArrowUpRight, Check, ShieldCheck, ShoppingBag, Truck, X } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { cn, formatPrice } from "@/lib/utils";
 import MagneticButton from "./MagneticButton";
@@ -276,15 +277,25 @@ export default function QuickViewModal({
               )}
             </MagneticButton>
 
-            <div className="grid grid-cols-2 gap-3 text-[11px] text-zinc-400">
-              <div className="flex items-center gap-2">
-                <Truck className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                <span>Free express over $200</span>
+            <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5">
+                  <Truck className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                  Free express $200+
+                </span>
+                <span className="hidden items-center gap-1.5 sm:inline-flex">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#FF5A1F]" />
+                  30-day returns
+                </span>
               </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#FF5A1F]" />
-                <span>30-day seamless returns</span>
-              </div>
+              <Link
+                href={`/product/${product.slug}`}
+                onClick={onClose}
+                className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FF5A1F] hover:underline"
+              >
+                Full Page
+                <ArrowUpRight className="h-3 w-3" />
+              </Link>
             </div>
           </div>
         </div>

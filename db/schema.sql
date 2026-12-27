@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS orders (
   shipping INTEGER NOT NULL DEFAULT 0,
   total INTEGER NOT NULL,
   promo_code TEXT,
+  payment_method TEXT NOT NULL DEFAULT 'card',
+  payment_status TEXT NOT NULL DEFAULT 'paid',
   status TEXT NOT NULL DEFAULT 'confirmed',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

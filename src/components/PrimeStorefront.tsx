@@ -314,6 +314,9 @@ export default function PrimeStorefront({
             <a href="#lookbook" className="transition-colors hover:text-white">
               Lookbook
             </a>
+            <a href="/track" className="transition-colors hover:text-white">
+              Track Order
+            </a>
             <a
               href="#newsletter"
               className="transition-colors hover:text-white"
@@ -615,12 +618,20 @@ export default function PrimeStorefront({
             <p className="mt-2 text-xs text-zinc-500">
               Worldwide Express Dispatch &bull; 30-Day Returns
             </p>
-            <a
-              href="/admin"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#FF5A1F] hover:text-white"
-            >
-              Admin Panel &rarr;
-            </a>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <a
+                href="/track"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#FF5A1F] hover:text-white"
+              >
+                Track Order &rarr;
+              </a>
+              <a
+                href="/admin"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#FF5A1F] hover:text-white"
+              >
+                Admin Panel &rarr;
+              </a>
+            </div>
           </div>
         </div>
 

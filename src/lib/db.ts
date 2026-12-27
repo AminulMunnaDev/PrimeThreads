@@ -44,6 +44,13 @@ export async function getProducts(): Promise<{
   }
 }
 
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+  const { products } = await getProducts();
+  return products.find((p) => p.slug === slug) || null;
+}
+
+export type PaymentMethod = "card" | "bkash" | "cod";
+
 export interface OrderInput {
   customer_name: string;
   customer_email: string;
@@ -62,6 +69,8 @@ export interface OrderInput {
   shipping: number;
   total: number;
   promo_code?: string | null;
+  payment_method?: PaymentMethod;
+  payment_status?: "paid" | "cod_pending";
 }
 
 export async function createOrder(input: OrderInput): Promise<{
@@ -76,13 +85,25 @@ export async function createOrder(input: OrderInput): Promise<{
     return { order_code, persisted: false };
   }
 
+  const paymentMethod = input.payment_method || "card";
+  const paymentStatus =
+    input.payment_status || (paymentMethod === "cod" ? "cod_pending" : "paid");
+
   try {
+    // Ensure payment columns exist if table was initialized earlier
+    await pool.query(
+      `ALTER TABLE orders
+       ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'card',
+       ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'paid'`
+    );
+
     await pool.query(
       `INSERT INTO orders (
          order_code, customer_name, customer_email, shipping_address, city,
-         items, subtotal, discount, shipping, total, promo_code
+         items, subtotal, discount, shipping, total, promo_code,
+         payment_method, payment_status
        )
-       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11)`,
+       VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13)`,
       [
         order_code,
         input.customer_name,
@@ -95,8 +116,21 @@ export async function createOrder(input: OrderInput): Promise<{
         input.shipping,
         input.total,
         input.promo_code ?? null,
+        paymentMethod,
+        paymentStatus,
       ]
     );
+
+    // Automatically decrement stock for ordered SKUs
+    for (const item of input.items) {
+      await pool.query(
+        `UPDATE products
+         SET stock = GREATEST(0, stock - $1)
+         WHERE slug = $2`,
+        [Math.max(1, Number(item.quantity)), item.slug]
+      );
+    }
+
     return { order_code, persisted: true };
   } catch {
     return { order_code, persisted: false };

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowUpRight,
+  BarChart3,
   CheckCircle2,
   Database,
   DollarSign,
@@ -23,6 +24,7 @@ import {
   Star,
   Trash2,
   Truck,
+  Upload,
   X,
 } from "lucide-react";
 import type { Product, ProductCategory } from "@/lib/products";
@@ -131,6 +133,31 @@ export default function AdminDashboard({
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [savingProduct, setSavingProduct] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setForm((prev) => ({ ...prev, image: data.url }));
+        flashNotice("Image uploaded to /asset/uploads");
+      } else {
+        flashNotice(data.error || "Upload failed");
+      }
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
+  };
 
   const flashNotice = (msg: string) => {
     setNotice(msg);
@@ -214,6 +241,53 @@ export default function AdminDashboard({
           ? Math.round(totalRevenue / validOrders.length)
           : 0,
     };
+  }, [orders, products]);
+
+  // Dynamic Revenue by Category & Top-Selling SKUs
+  const analytics = useMemo(() => {
+    const catMap: Record<string, number> = {
+      "Quarter-Zips": 0,
+      Shackets: 0,
+      Polos: 0,
+      Tees: 0,
+    };
+    const skuMap: Record<
+      string,
+      { name: string; image: string; units: number; revenue: number }
+    > = {};
+
+    for (const order of orders) {
+      if (order.status === "cancelled") continue;
+      for (const item of order.items) {
+        const rev = Number(item.price) * Number(item.quantity);
+        const prod = products.find((p) => p.slug === item.slug);
+        const cat = prod?.category || "Quarter-Zips";
+        catMap[cat] = (catMap[cat] || 0) + rev;
+
+        if (!skuMap[item.slug]) {
+          skuMap[item.slug] = {
+            name: item.name,
+            image: item.image,
+            units: 0,
+            revenue: 0,
+          };
+        }
+        skuMap[item.slug].units += Number(item.quantity);
+        skuMap[item.slug].revenue += rev;
+      }
+    }
+
+    const categories = Object.entries(catMap).map(([name, revenue]) => ({
+      name,
+      revenue,
+    }));
+    const maxCatRev = Math.max(1, ...categories.map((c) => c.revenue));
+
+    const topSkus = Object.values(skuMap)
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 4);
+
+    return { categories, maxCatRev, topSkus };
   }, [orders, products]);
 
   const filteredOrders = useMemo(() => {
@@ -973,6 +1047,98 @@ export default function AdminDashboard({
               </section>
             )}
 
+            {/* ANALYTICS: REVENUE BY CATEGORY & TOP-SELLING SKUS */}
+            {activeTab === "overview" && (
+              <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="rounded-2xl border border-white/10 bg-[#19191E] p-6 lg:col-span-7 shadow-charcoal-xl">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF5A1F]">
+                        Sales Performance
+                      </span>
+                      <h2 className="mt-1 text-lg font-bold text-white">
+                        Revenue by Category
+                      </h2>
+                    </div>
+                    <BarChart3 className="h-5 w-5 text-[#FF5A1F]" />
+                  </div>
+
+                  <div className="mt-6 space-y-4">
+                    {analytics.categories.map((cat) => {
+                      const pct = Math.max(
+                        6,
+                        Math.round((cat.revenue / analytics.maxCatRev) * 100)
+                      );
+                      return (
+                        <div key={cat.name}>
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-zinc-200">
+                              {cat.name}
+                            </span>
+                            <span className="font-mono font-bold text-white">
+                              {formatPrice(cat.revenue)}
+                            </span>
+                          </div>
+                          <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/8">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#FF5A1F] to-[#FF8A5B] transition-all duration-700"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-[#19191E] p-6 lg:col-span-5 shadow-charcoal-xl">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF5A1F]">
+                    Leaderboard
+                  </span>
+                  <h2 className="mt-1 text-lg font-bold text-white">
+                    Top-Selling Pieces
+                  </h2>
+
+                  <div className="mt-5 space-y-3">
+                    {analytics.topSkus.length === 0 ? (
+                      <p className="text-xs text-zinc-400">
+                        No completed orders yet.
+                      </p>
+                    ) : (
+                      analytics.topSkus.map((sku, idx) => (
+                        <div
+                          key={sku.name}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#141416] p-3"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="font-mono text-xs font-bold text-[#FF5A1F]">
+                              0{idx + 1}
+                            </span>
+                            <img
+                              src={sku.image}
+                              alt={sku.name}
+                              className="h-11 w-9 shrink-0 rounded-lg object-cover bg-[#111114]"
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-white">
+                                {sku.name}
+                              </p>
+                              <p className="font-mono text-[10px] text-zinc-400">
+                                {sku.units} units sold
+                              </p>
+                            </div>
+                          </div>
+                          <span className="font-mono text-xs font-bold text-white">
+                            {formatPrice(sku.revenue)}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </section>
+            )}
+
             {/* PRIORITY 2: ORDERS QUEUE TABLE */}
             {(activeTab === "overview" || activeTab === "orders") && (
               <section className="rounded-2xl border border-white/10 bg-[#19191E] p-6 shadow-charcoal-xl">
@@ -1396,10 +1562,32 @@ export default function AdminDashboard({
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
-                    Product Image
-                  </label>
-                  <div className="mt-2 grid grid-cols-5 gap-2">
+                  <div className="flex items-center justify-between">
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                      Product Image
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 rounded-full border border-[#FF5A1F]/40 bg-[#FF5A1F]/15 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FF5A1F] transition-colors hover:bg-[#FF5A1F] hover:text-white cursor-pointer">
+                      <Upload className="h-3 w-3" />
+                      {uploadingImage ? "Uploading..." : "Upload File"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/avif"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                  <div className="mt-2.5 flex items-center gap-3 rounded-xl border border-white/10 bg-[#121215] p-2.5">
+                    <img
+                      src={form.image}
+                      alt="Selected preview"
+                      className="h-14 w-12 rounded-lg object-cover bg-[#19191E]"
+                    />
+                    <span className="truncate font-mono text-[11px] text-zinc-300">
+                      {form.image}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 grid grid-cols-5 gap-2">
                     {ASSET_CHOICES.slice(0, 10).map((src) => (
                       <button
                         key={src}

@@ -1,18 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import {
   ArrowRight,
+  Banknote,
   CheckCircle2,
+  CreditCard,
+  Lock,
+  MailCheck,
   Minus,
   Plus,
   ShoppingBag,
+  Smartphone,
   Tag,
   Trash2,
+  Truck,
   X,
 } from "lucide-react";
-import { formatPrice } from "@/lib/utils";
+import { cn, formatPrice } from "@/lib/utils";
+import type { PaymentMethod } from "@/lib/db";
 import MagneticButton from "./MagneticButton";
 
 export interface CartItem {
@@ -36,6 +44,7 @@ interface CartDrawerProps {
 }
 
 const FREE_SHIPPING_THRESHOLD = 200;
+const RECENT_ORDERS_KEY = "prime_threads_recent_orders_v1";
 
 export default function CartDrawer({
   open,
@@ -50,7 +59,9 @@ export default function CartDrawer({
   const [promoInput, setPromoInput] = useState("");
   const [promoApplied, setPromoApplied] = useState<string | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
-  const [step, setStep] = useState<"bag" | "checkout" | "success">("bag");
+  const [step, setStep] = useState<"bag" | "shipping" | "payment" | "success">(
+    "bag"
+  );
   const [submitting, setSubmitting] = useState(false);
   const [orderCode, setOrderCode] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -59,6 +70,13 @@ export default function CartDrawer({
   const [customerEmail, setCustomerEmail] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
   const [city, setCity] = useState("");
+
+  // Dummy payment state
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("card");
+  const [cardNumber, setCardNumber] = useState("4242 •••• •••• 4242");
+  const [cardExpiry, setCardExpiry] = useState("08 / 29");
+  const [cardCvc, setCardCvc] = useState("842");
+  const [bkashPhone, setBkashPhone] = useState("01711-000000");
 
   useEffect(() => {
     if (!open) return;
@@ -113,11 +131,29 @@ export default function CartDrawer({
     }
   };
 
-  const handleCheckout = async (e: React.FormEvent) => {
+  const handleContinueToPayment = (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    setStep("payment");
+  };
+
+  const handleCompletePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     setSubmitting(true);
     try {
+      // Smooth realistic payment authorization delay
+      await new Promise((r) => window.setTimeout(r, 900));
+
+      const orderItems = items.map((i) => ({
+        slug: i.slug,
+        name: i.name,
+        size: i.size,
+        price: i.price,
+        quantity: i.quantity,
+        image: i.image,
+      }));
+
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -126,31 +162,56 @@ export default function CartDrawer({
           customer_email: customerEmail,
           shipping_address: shippingAddress,
           city,
-          items: items.map((i) => ({
-            slug: i.slug,
-            name: i.name,
-            size: i.size,
-            price: i.price,
-            quantity: i.quantity,
-            image: i.image,
-          })),
+          items: orderItems,
           subtotal,
           discount,
           shipping,
           total,
           promo_code: promoApplied,
+          payment_method: paymentMethod,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setFormError(data.error || "Could not complete order.");
+        setFormError(data.error || "Could not complete payment.");
         return;
       }
+
+      // Save locally too so /track works seamlessly even without Postgres
+      try {
+        const existing = JSON.parse(
+          window.localStorage.getItem(RECENT_ORDERS_KEY) || "[]"
+        );
+        const record = {
+          order_code: data.order_code,
+          customer_name: customerName,
+          customer_email: customerEmail,
+          shipping_address: shippingAddress,
+          city,
+          items: orderItems,
+          subtotal,
+          discount,
+          shipping,
+          total,
+          promo_code: promoApplied,
+          payment_method: paymentMethod,
+          payment_status: paymentMethod === "cod" ? "cod_pending" : "paid",
+          status: "confirmed",
+          created_at: new Date().toISOString(),
+        };
+        window.localStorage.setItem(
+          RECENT_ORDERS_KEY,
+          JSON.stringify([record, ...existing].slice(0, 15))
+        );
+      } catch {
+        // ignore storage errors
+      }
+
       setOrderCode(data.order_code);
       setStep("success");
       onClear();
     } catch {
-      setFormError("Network error while placing order.");
+      setFormError("Network error while authorizing payment.");
     } finally {
       setSubmitting(false);
     }
@@ -185,18 +246,26 @@ export default function CartDrawer({
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF5A1F]/15 text-[#FF5A1F]">
-              <ShoppingBag className="h-4 w-4" />
+              {step === "payment" ? (
+                <Lock className="h-4 w-4" />
+              ) : (
+                <ShoppingBag className="h-4 w-4" />
+              )}
             </div>
             <div>
               <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-white">
                 {step === "bag"
                   ? "Your Bag"
-                  : step === "checkout"
-                  ? "Express Checkout"
+                  : step === "shipping"
+                  ? "Step 1 / 2 — Shipping"
+                  : step === "payment"
+                  ? "Step 2 / 2 — Payment"
                   : "Order Confirmed"}
               </h2>
               <p className="font-mono text-[11px] text-zinc-400">
-                {items.reduce((a, b) => a + b.quantity, 0)} pieces selected
+                {step === "success"
+                  ? "Receipt dispatched"
+                  : `${items.reduce((a, b) => a + b.quantity, 0)} pieces • ${formatPrice(total)}`}
               </p>
             </div>
           </div>
@@ -241,34 +310,206 @@ export default function CartDrawer({
                 <CheckCircle2 className="h-8 w-8" />
               </div>
               <h3 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold text-white">
-                Order Dispatched to Atelier
+                Payment Authorized
               </h3>
               <p className="mt-2 max-w-xs text-sm text-zinc-400">
-                Thank you, {customerName || "Member"}. Your Prime Threads pieces
-                are reserved and preparing for express courier handoff.
+                Thank you, {customerName || "Member"}. Your Prime Threads order
+                is confirmed and inventory has been reserved.
               </p>
+
               {orderCode && (
-                <div className="mt-5 rounded-xl border border-white/12 bg-[#111114] px-5 py-3">
+                <div className="mt-5 w-full rounded-2xl border border-white/12 bg-[#111114] p-4">
                   <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
                     Order Reference
                   </span>
-                  <p className="mt-0.5 font-mono text-base font-semibold text-[#FF5A1F]">
+                  <p className="mt-0.5 font-mono text-lg font-bold text-[#FF5A1F]">
                     {orderCode}
+                  </p>
+                  <div className="mt-3 flex items-center justify-center gap-2 border-t border-white/8 pt-3 text-[11px] text-zinc-400">
+                    <MailCheck className="h-3.5 w-3.5 text-emerald-400" />
+                    <span>
+                      Confirmation sent to{" "}
+                      <strong className="text-zinc-200">
+                        {customerEmail || "your email"}
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-6 flex w-full flex-col gap-3">
+                {orderCode && (
+                  <Link
+                    href={`/track?code=${encodeURIComponent(orderCode)}`}
+                    onClick={resetAndClose}
+                    className="shimmer-btn inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5A1F] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-white shadow-orange-glow"
+                  >
+                    <Truck className="h-4 w-4" />
+                    Track Order Live
+                  </Link>
+                )}
+                <MagneticButton
+                  variant="white"
+                  onClick={resetAndClose}
+                  className="w-full"
+                >
+                  Continue Exploring
+                </MagneticButton>
+              </div>
+            </div>
+          ) : step === "payment" ? (
+            <form
+              id="prime-payment-form"
+              onSubmit={handleCompletePayment}
+              className="space-y-5"
+            >
+              <button
+                type="button"
+                onClick={() => setStep("shipping")}
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-400 hover:text-[#FF5A1F] cursor-pointer"
+              >
+                &larr; Edit Shipping
+              </button>
+
+              {/* Payment Method Switcher */}
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: "card" as const, label: "Card", icon: CreditCard },
+                  { id: "bkash" as const, label: "bKash", icon: Smartphone },
+                  { id: "cod" as const, label: "COD", icon: Banknote },
+                ].map((m) => {
+                  const Icon = m.icon;
+                  const active = paymentMethod === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setPaymentMethod(m.id)}
+                      className={cn(
+                        "flex flex-col items-center gap-1.5 rounded-2xl border py-3 text-xs font-semibold transition-all cursor-pointer",
+                        active
+                          ? "border-[#FF5A1F] bg-[#FF5A1F]/15 text-white shadow-[0_8px_22px_-8px_rgba(255,90,31,0.5)]"
+                          : "border-white/12 bg-[#111114] text-zinc-400 hover:border-white/30 hover:text-white"
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          "h-4 w-4",
+                          active ? "text-[#FF5A1F]" : "text-zinc-400"
+                        )}
+                      />
+                      <span>{m.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {paymentMethod === "card" && (
+                <div className="space-y-4">
+                  {/* Sleek Charcoal / White / Orange Virtual Card Preview */}
+                  <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#23232A] via-[#151519] to-[#0E0E10] p-5 shadow-charcoal-xl">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF5A1F]">
+                        Demo Card Gateway
+                      </span>
+                      <span className="font-mono text-xs font-bold text-white">
+                        VISA
+                      </span>
+                    </div>
+                    <p className="mt-5 font-mono text-base tracking-[0.16em] text-white">
+                      {cardNumber || "4242 •••• •••• 4242"}
+                    </p>
+                    <div className="mt-4 flex items-center justify-between font-mono text-[11px] text-zinc-400">
+                      <span className="uppercase truncate max-w-[170px]">
+                        {customerName || "PRIME MEMBER"}
+                      </span>
+                      <span>{cardExpiry || "08 / 29"}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                      Card Number (Test Mode)
+                    </label>
+                    <input
+                      required
+                      value={cardNumber}
+                      onChange={(e) => setCardNumber(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#111114] px-3.5 py-2.5 font-mono text-sm text-white focus:border-[#FF5A1F] focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                        Expiry
+                      </label>
+                      <input
+                        required
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#111114] px-3.5 py-2.5 font-mono text-sm text-white focus:border-[#FF5A1F] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                        CVC
+                      </label>
+                      <input
+                        required
+                        value={cardCvc}
+                        onChange={(e) => setCardCvc(e.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#111114] px-3.5 py-2.5 font-mono text-sm text-white focus:border-[#FF5A1F] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {paymentMethod === "bkash" && (
+                <div className="space-y-4 rounded-2xl border border-white/10 bg-[#121216] p-4">
+                  <p className="text-xs text-zinc-300">
+                    Enter your bKash wallet number for instant demo
+                    verification.
+                  </p>
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                      bKash Account Number
+                    </label>
+                    <input
+                      required
+                      value={bkashPhone}
+                      onChange={(e) => setBkashPhone(e.target.value)}
+                      placeholder="017XX-XXXXXX"
+                      className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#18181D] px-3.5 py-2.5 font-mono text-sm text-white focus:border-[#FF5A1F] focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {paymentMethod === "cod" && (
+                <div className="rounded-2xl border border-[#FF5A1F]/30 bg-[#FF5A1F]/10 p-4 text-xs leading-relaxed text-zinc-200">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF5A1F]">
+                    Cash on Delivery Selected
+                  </p>
+                  <p className="mt-1">
+                    Pay <strong className="text-white">{formatPrice(total)}</strong>{" "}
+                    in cash when our express courier delivers to{" "}
+                    <strong className="text-white">{city}</strong>.
                   </p>
                 </div>
               )}
-              <MagneticButton
-                variant="white"
-                onClick={resetAndClose}
-                className="mt-7"
-              >
-                Continue Exploring
-              </MagneticButton>
-            </div>
-          ) : step === "checkout" ? (
+
+              {formError && (
+                <p className="rounded-lg bg-red-500/15 px-3 py-2 text-xs text-red-300">
+                  {formError}
+                </p>
+              )}
+            </form>
+          ) : step === "shipping" ? (
             <form
-              id="prime-checkout-form"
-              onSubmit={handleCheckout}
+              id="prime-shipping-form"
+              onSubmit={handleContinueToPayment}
               className="space-y-4"
             >
               <button
@@ -327,16 +568,10 @@ export default function CartDrawer({
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  placeholder="New York, NY 10013"
+                  placeholder="Dhaka 1212"
                   className="mt-1.5 w-full rounded-xl border border-white/12 bg-[#111114] px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-[#FF5A1F] focus:outline-none"
                 />
               </div>
-
-              {formError && (
-                <p className="rounded-lg bg-red-500/15 px-3 py-2 text-xs text-red-300">
-                  {formError}
-                </p>
-              )}
             </form>
           ) : items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
@@ -489,23 +724,36 @@ export default function CartDrawer({
             {step === "bag" ? (
               <MagneticButton
                 variant="orange"
-                onClick={() => setStep("checkout")}
+                onClick={() => setStep("shipping")}
                 className="mt-4 w-full py-3.5"
               >
-                Proceed to Checkout
+                Proceed to Shipping
+                <ArrowRight className="h-3.5 w-3.5" />
+              </MagneticButton>
+            ) : step === "shipping" ? (
+              <MagneticButton
+                variant="orange"
+                type="submit"
+                form="prime-shipping-form"
+                className="mt-4 w-full py-3.5"
+              >
+                Continue to Payment
                 <ArrowRight className="h-3.5 w-3.5" />
               </MagneticButton>
             ) : (
               <MagneticButton
                 variant="orange"
                 type="submit"
-                form="prime-checkout-form"
+                form="prime-payment-form"
                 disabled={submitting}
                 className="mt-4 w-full py-3.5"
               >
+                <Lock className="h-3.5 w-3.5" />
                 {submitting
-                  ? "Processing..."
-                  : `Place Order — ${formatPrice(total)}`}
+                  ? "Authorizing Payment..."
+                  : paymentMethod === "cod"
+                  ? `Confirm COD Order — ${formatPrice(total)}`
+                  : `Pay Now — ${formatPrice(total)}`}
               </MagneticButton>
             )}
           </div>

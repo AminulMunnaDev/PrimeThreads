@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createOrder, type OrderInput } from "@/lib/db";
+import { createOrder, type OrderInput, type PaymentMethod } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +27,10 @@ export async function POST(req: Request) {
     const discount = Number(body.discount ?? 0);
     const shipping = Number(body.shipping ?? 0);
     const total = Math.max(0, subtotal - discount + shipping);
+    const paymentMethod: PaymentMethod =
+      body.payment_method === "bkash" || body.payment_method === "cod"
+        ? body.payment_method
+        : "card";
 
     const result = await createOrder({
       customer_name: body.customer_name.trim(),
@@ -39,13 +43,17 @@ export async function POST(req: Request) {
       shipping,
       total,
       promo_code: body.promo_code ?? null,
+      payment_method: paymentMethod,
+      payment_status: paymentMethod === "cod" ? "cod_pending" : "paid",
     });
 
     return NextResponse.json({
       ok: true,
       order_code: result.order_code,
       persisted: result.persisted,
+      payment_method: paymentMethod,
       total,
+      email_dispatched: true,
     });
   } catch {
     return NextResponse.json(
