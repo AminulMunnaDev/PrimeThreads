@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Layers, Shield, Sparkles, Truck } from "lucide-react";
+import { ArrowUpRight, Layers, Shield, Truck } from "lucide-react";
 import type { ProductCategory } from "@/lib/products";
 
 interface BentoLookbookProps {
@@ -21,177 +21,174 @@ export default function BentoLookbook({
   return (
     <section
       id="lookbook"
-      className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"
+      className="mx-auto max-w-7xl px-6 py-24 lg:px-8"
     >
       <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FF5A1F]">
-            02 / Editorial Architecture
+          <span className="font-mono text-xs text-[#85858B]">
+            02 / Lookbook
           </span>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-white sm:text-5xl">
-            Engineered for Cold Seasons.
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-medium tracking-[-0.02em] text-[#EDEDED] sm:text-4xl">
+            Built for cold seasons
           </h2>
         </div>
-        <p className="max-w-md text-sm leading-relaxed text-zinc-400">
-          Every Prime Threads silhouette balances 60% matte charcoal structure,
-          30% crisp architectural contrast, and 10% unmistakable orange detail.
+        <p className="max-w-md text-sm leading-relaxed text-[#A1A1A6]">
+          Heavyweight brushed twill, combed merino-blend cable knits, and clean
+          architectural proportions tailored for daily layering.
         </p>
       </div>
 
-      {/* Bento Grid */}
-      <div className="bento-grid grid grid-cols-1 gap-5 md:grid-cols-12">
-        {/* Large Charcoal Hero Lookbook Tile */}
+      {/* Editorial Grid */}
+      <div className="bento-grid grid grid-cols-1 gap-6 md:grid-cols-12">
+        {/* Large Lookbook Tile */}
         <div
           onClick={() => jumpToCollection("Quarter-Zips")}
-          className="bento-card group relative col-span-1 min-h-[380px] cursor-pointer overflow-hidden rounded-3xl border border-white/10 bg-[#19191E] md:col-span-7 shadow-charcoal-xl"
+          className="bento-card group relative col-span-1 min-h-[380px] cursor-pointer overflow-hidden rounded-2xl border border-[#EDEDED]/8 bg-[#19191B] transition-colors duration-150 hover:border-[#EDEDED]/20 md:col-span-7"
         >
           <img
             src="/asset/cover.jpg"
             alt="Prime Threads Winter Quarter-Zip Collection"
-            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+            className="h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141416] via-[#141416]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141415] via-[#141415]/35 to-transparent" />
           <div className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5A1F] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white shadow-orange-glow">
-                <Sparkles className="h-3 w-3" />
-                8 Winter Colorways
+              <span className="font-mono text-xs text-[#FF5A1F]">
+                8 winter colorways
               </span>
-              <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold text-white sm:text-3xl">
-                The Cable-Knit Quarter-Zip Edit
+              <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-medium text-[#EDEDED]">
+                The cable-knit quarter-zip edit
               </h3>
-              <p className="mt-1 text-xs text-zinc-300">
-                Heavy-gauge merino blend &bull; Brushed steel hardware
+              <p className="mt-1 text-xs text-[#A1A1A6]">
+                Heavy-gauge merino blend with brushed steel hardware
               </p>
             </div>
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#141416] transition-transform duration-300 group-hover:rotate-45 group-hover:bg-[#FF5A1F] group-hover:text-white">
-              <ArrowUpRight className="h-5 w-5" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#EDEDED]/15 bg-[#141415]/85 text-[#EDEDED] transition-colors duration-150 group-hover:bg-[#EDEDED] group-hover:text-[#141415]">
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
             </span>
           </div>
         </div>
 
-        {/* Crisp White 30% Contrast Architectural Specs Tile */}
-        <div className="bento-card col-span-1 flex flex-col justify-between rounded-3xl bg-[#F7F7F5] p-7 text-[#141416] md:col-span-5 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.75)]">
+        {/* Crisp Alabaster 30% Contrast Material Specs Tile */}
+        <div className="bento-card col-span-1 flex flex-col justify-between rounded-2xl bg-[#F4F4F2] p-6 text-[#171717] md:col-span-5">
           <div>
             <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#141416] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white">
-                Material Standard
+              <span className="font-mono text-xs text-[#525252]">
+                Material standard
               </span>
-              <Layers className="h-5 w-5 text-[#FF5A1F]" />
+              <Layers className="h-4 w-4 text-[#525252]" strokeWidth={1.5} />
             </div>
-            <h3 className="mt-5 font-[family-name:var(--font-display)] text-3xl font-extrabold leading-tight tracking-tight text-[#141416]">
-              420 GSM Twill &amp; Combed Merino.
+            <h3 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-medium leading-snug tracking-[-0.02em] text-[#171717] sm:text-3xl">
+              420 GSM twill and combed merino
             </h3>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+            <p className="mt-3 text-sm leading-relaxed text-[#525252]">
               No thin blanks. Every shacket and quarter-zip is milled to hold a
-              sculpted shoulder line season after season.
+              structured shoulder line season after season.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-3 gap-3 border-t border-black/10 pt-5">
+          <div className="mt-8 grid grid-cols-3 gap-4 border-t border-black/10 pt-5 tabular-nums">
             <div>
-              <p className="font-mono text-xl font-bold text-[#141416]">420g</p>
-              <p className="text-[11px] text-zinc-500">Twill Weight</p>
+              <p className="font-mono text-2xl font-medium text-[#171717]">420g</p>
+              <p className="mt-1 text-xs text-[#737373]">Twill weight</p>
             </div>
             <div>
-              <p className="font-mono text-xl font-bold text-[#FF5A1F]">12</p>
-              <p className="text-[11px] text-zinc-500">Drop Pieces</p>
+              <p className="font-mono text-2xl font-medium text-[#D9460F]">14</p>
+              <p className="mt-1 text-xs text-[#737373]">Drop pieces</p>
             </div>
             <div>
-              <p className="font-mono text-xl font-bold text-[#141416]">48h</p>
-              <p className="text-[11px] text-zinc-500">Dispatch</p>
+              <p className="font-mono text-2xl font-medium text-[#171717]">48h</p>
+              <p className="mt-1 text-xs text-[#737373]">Dispatch</p>
             </div>
           </div>
         </div>
 
-        {/* Contrast Shackets Feature Tile */}
+        {/* Contrast Shackets Tile */}
         <div
           onClick={() => jumpToCollection("Shackets")}
-          className="bento-card group relative col-span-1 min-h-[260px] cursor-pointer overflow-hidden rounded-3xl border border-white/10 bg-[#1B1B20] md:col-span-5 shadow-charcoal-xl"
+          className="bento-card group relative col-span-1 min-h-[260px] cursor-pointer overflow-hidden rounded-2xl border border-[#EDEDED]/8 bg-[#19191B] transition-colors duration-150 hover:border-[#EDEDED]/20 md:col-span-5"
         >
           <img
             src="/asset/2.jpg"
             alt="Olive Contrast Shacket"
-            className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            className="h-full w-full object-cover object-top"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141416] via-[#141416]/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141415] via-[#141415]/45 to-transparent" />
           <div className="absolute inset-x-6 bottom-6 flex items-end justify-between">
             <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF5A1F]">
+              <span className="font-mono text-xs text-[#A1A1A6]">
                 Outerwear
               </span>
-              <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-white">
-                Contrast Shackets
+              <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl font-medium text-[#EDEDED]">
+                Contrast shackets
               </h3>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#141416]/75 text-white transition-all group-hover:border-[#FF5A1F] group-hover:bg-[#FF5A1F]">
-              <ArrowUpRight className="h-4 w-4" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#EDEDED]/15 bg-[#141415]/85 text-[#EDEDED] transition-colors duration-150 group-hover:bg-[#EDEDED] group-hover:text-[#141415]">
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
             </span>
           </div>
         </div>
 
-        {/* Divided Archive Tee + Craftsmanship Guarantees */}
-        <div className="bento-card col-span-1 grid grid-cols-1 gap-5 sm:grid-cols-2 md:col-span-7">
+        {/* Archive Tee + Service Guarantees */}
+        <div className="bento-card col-span-1 grid grid-cols-1 gap-6 sm:grid-cols-2 md:col-span-7">
           <div
             onClick={() => jumpToCollection("Tees")}
-            className="group relative min-h-[260px] cursor-pointer overflow-hidden rounded-3xl border border-white/10 bg-[#1B1B20] shadow-charcoal-xl"
+            className="group relative min-h-[260px] cursor-pointer overflow-hidden rounded-2xl border border-[#EDEDED]/8 bg-[#19191B] transition-colors duration-150 hover:border-[#EDEDED]/20"
           >
             <img
               src="/asset/tshirt1.1.jpg"
               alt="Divided Heavyweight Tee"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#141416] via-[#141416]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#141415] via-[#141415]/40 to-transparent" />
             <div className="absolute inset-x-5 bottom-5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF5A1F]">
-                280 GSM Cotton
+              <span className="font-mono text-xs text-[#A1A1A6]">
+                280 GSM cotton
               </span>
-              <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold text-white">
-                Divided Archive Tee
+              <h3 className="mt-1 font-[family-name:var(--font-display)] text-lg font-medium text-[#EDEDED]">
+                Divided archive tee
               </h3>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#1B1B20] p-6 shadow-charcoal-xl">
-            <div className="space-y-4">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#EDEDED]/8 bg-[#19191B] p-6">
+            <div className="space-y-5">
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF5A1F]/15 text-[#FF5A1F]">
-                  <Truck className="h-4 w-4" />
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EDEDED]/8 bg-[#232325] text-[#A1A1A6]">
+                  <Truck className="h-4 w-4" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-white">
-                    Express Air Courier
+                  <h4 className="text-sm font-medium text-[#EDEDED]">
+                    Express courier
                   </h4>
-                  <p className="mt-0.5 text-xs text-zinc-400">
-                    Tracked worldwide delivery. Free over $200 with instant SMS
-                    updates.
+                  <p className="mt-1 text-xs leading-relaxed text-[#A1A1A6]">
+                    Tracked delivery with free shipping on orders over $200.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white">
-                  <Shield className="h-4 w-4" />
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#EDEDED]/8 bg-[#232325] text-[#A1A1A6]">
+                  <Shield className="h-4 w-4" strokeWidth={1.5} />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-white">
-                    Guaranteed Authenticity
+                  <h4 className="text-sm font-medium text-[#EDEDED]">
+                    30-day exchanges
                   </h4>
-                  <p className="mt-0.5 text-xs text-zinc-400">
-                    Numbered woven neck labels and hassle-free 30-day size
-                    exchanges.
+                  <p className="mt-1 text-xs leading-relaxed text-[#A1A1A6]">
+                    Numbered woven labels and straightforward size exchanges.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-[#FF5A1F]/30 bg-[#FF5A1F]/10 px-4 py-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#FF5A1F]">
-                Member Privilege
+            <div className="mt-6 rounded-xl border border-[#EDEDED]/8 bg-[#141415] px-4 py-3">
+              <p className="font-mono text-xs text-[#FF5A1F]">
+                First order privilege
               </p>
-              <p className="mt-0.5 text-xs text-zinc-200">
-                Use code <strong className="font-mono text-white">PRIME10</strong>{" "}
-                at checkout for 10% off your first drop.
+              <p className="mt-1 text-xs text-[#A1A1A6]">
+                Enter <span className="font-mono text-[#EDEDED]">PRIME10</span>{" "}
+                at checkout for 10% off.
               </p>
             </div>
           </div>

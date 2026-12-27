@@ -14,9 +14,9 @@ interface MagneticButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export default function MagneticButton({
   children,
   className,
-  strength = 0.28,
+  strength = 0.14,
   variant = "orange",
-  shimmer = true,
+  shimmer = false,
   onClick,
   ...props
 }: MagneticButtonProps) {
@@ -31,8 +31,8 @@ export default function MagneticButton({
     gsap.to(el, {
       x,
       y,
-      duration: 0.35,
-      ease: "power3.out",
+      duration: 0.18,
+      ease: "power2.out",
     });
   };
 
@@ -42,18 +42,18 @@ export default function MagneticButton({
     gsap.to(el, {
       x: 0,
       y: 0,
-      duration: 0.6,
-      ease: "elastic.out(1, 0.45)",
+      duration: 0.24,
+      ease: "power2.out",
     });
   };
 
   const variantStyles = {
     orange:
-      "bg-[#FF5A1F] text-white hover:bg-[#FF6E38] shadow-orange-glow border border-[#FF7A47]/40",
+      "bg-[#FF5A1F] text-white hover:bg-[#E64E17] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]",
     white:
-      "bg-[#F7F7F5] text-[#141416] hover:bg-white shadow-[0_14px_34px_-10px_rgba(255,255,255,0.28)] border border-white/40",
+      "bg-[#EDEDED] text-[#141415] hover:bg-white border border-white/10",
     ghost:
-      "bg-[#1D1D22]/85 text-[#F7F7F5] hover:bg-[#26262D] border border-white/15 hover:border-[#FF5A1F]/60",
+      "bg-[#232325] text-[#EDEDED] hover:bg-[#2C2C30] border border-[#EDEDED]/10",
   }[variant];
 
   return (
@@ -63,7 +63,7 @@ export default function MagneticButton({
       onMouseLeave={handleLeave}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+        "inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141415] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
         shimmer && "shimmer-btn",
         variantStyles,
         className

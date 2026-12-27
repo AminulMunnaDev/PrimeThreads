@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ShoppingBag,
-  Sparkles,
   X,
 } from "lucide-react";
 import type { Product } from "@/lib/products";
@@ -325,30 +324,21 @@ export default function InteractiveRackHero({
       id="top"
       className="relative flex min-h-[96vh] flex-col justify-between overflow-hidden pt-24 pb-10"
     >
-      {/* Editorial Menswear Showroom Backdrop from Internet */}
+      {/* Editorial Menswear Showroom Backdrop */}
       <div className="pointer-events-none absolute inset-0 z-0">
         <img
           src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=85"
           alt="Prime Threads Showroom Backdrop"
-          className="h-full w-full object-cover object-center opacity-22 grayscale-[40%] scale-105"
+          className="h-full w-full object-cover object-center opacity-18 grayscale-[55%]"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(20,20,22,0.9) 0%, rgba(20,20,22,0.72) 48%, rgba(20,20,22,0.97) 100%)",
+              "linear-gradient(180deg, rgba(20,20,21,0.92) 0%, rgba(20,20,21,0.78) 48%, rgba(20,20,21,0.98) 100%)",
           }}
         />
       </div>
-
-      {/* Ambient Charcoal / White / Signal Orange Lighting */}
-      <div
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 68% 50% at 50% 34%, rgba(255, 90, 31, 0.14), transparent 62%), radial-gradient(ellipse 75% 55% at 50% 20%, rgba(255, 255, 255, 0.06), transparent 60%)",
-        }}
-      />
 
       {/* Interactive Three.js 3D Textile & Particle Canvas */}
       <ThreeHeroCanvas />
@@ -356,16 +346,13 @@ export default function InteractiveRackHero({
       {/* Top Editorial Header with Main Logo */}
       <div
         className={cn(
-          "relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center px-4 text-center transition-all duration-700 sm:px-6",
+          "relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center px-6 text-center transition-[opacity,filter] duration-500",
           openIdx >= 0 && "pointer-events-none opacity-15 blur-[2px]"
         )}
       >
-        <div className="hero-reveal inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#1B1B20]/85 px-3.5 py-1.5 backdrop-blur-md">
-          <Sparkles className="h-3.5 w-3.5 text-[#FF5A1F]" />
-          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-200">
-            Interactive Showroom Rack &bull; {count} Hanging Pieces
-          </span>
-        </div>
+        <p className="hero-reveal font-mono text-xs text-[#85858B] tabular-nums">
+          Showroom rack &bull; {count} hanging pieces
+        </p>
 
         <h1 className="hero-reveal mt-3 flex items-center justify-center">
           <span className="sr-only">PRIME THREADS</span>
@@ -375,9 +362,9 @@ export default function InteractiveRackHero({
             className="h-20 w-64 object-cover object-center mix-blend-screen sm:h-24 sm:w-80 lg:h-28 lg:w-96"
           />
         </h1>
-        <p className="hero-reveal mx-auto mt-1 max-w-xl text-xs uppercase tracking-[0.2em] text-zinc-300 sm:text-sm">
-          Hover the rail to part the garments &bull; Click any piece to inspect
-          &amp; add to bag
+        <p className="hero-reveal mx-auto mt-2 max-w-lg text-sm text-[#A1A1A6]">
+          Hover the rail to part the garments. Select any piece to inspect or
+          add to your bag.
         </p>
       </div>
 
@@ -462,8 +449,8 @@ export default function InteractiveRackHero({
                       ? "rotateY(0deg) scale(1.04)"
                       : "rotateY(-74deg)",
                     filter: isFaced
-                      ? "brightness(1.05) drop-shadow(0 26px 32px rgba(0,0,0,0.8)) drop-shadow(0 0 22px rgba(255,90,31,0.38))"
-                      : "brightness(0.8) drop-shadow(0 18px 18px rgba(0,0,0,0.62))",
+                      ? "brightness(1.04) drop-shadow(0 24px 28px rgba(0,0,0,0.72))"
+                      : "brightness(0.8) drop-shadow(0 16px 18px rgba(0,0,0,0.58))",
                     transition:
                       "transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s ease",
                   }}
@@ -488,12 +475,12 @@ export default function InteractiveRackHero({
           )}
         >
           {hoveredGarment && (
-            <div className="inline-flex flex-col items-center rounded-2xl border border-white/15 bg-[#141416]/90 px-5 py-2.5 backdrop-blur-xl shadow-charcoal-xl">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF5A1F]">
+            <div className="inline-flex flex-col items-center rounded-xl border border-[#EDEDED]/10 bg-[#141415]/92 px-4 py-2.5 backdrop-blur-md">
+              <span className="font-mono text-xs text-[#85858B] tabular-nums">
                 {pad2(hoveredIdx + 1)} / {pad2(count)} &bull;{" "}
                 {hoveredGarment.fabric}
               </span>
-              <span className="mt-0.5 text-sm font-bold text-white">
+              <span className="mt-0.5 text-sm font-medium text-[#EDEDED] tabular-nums">
                 {hoveredGarment.name} — {formatPrice(hoveredGarment.price)}
               </span>
             </div>
@@ -512,9 +499,9 @@ export default function InteractiveRackHero({
             <button
               type="button"
               onClick={closeGarment}
-              className="absolute right-4 top-0 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#141416]/90 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#141416] cursor-pointer sm:right-8"
+              className="absolute right-4 top-0 z-40 inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#EDEDED]/15 bg-[#19191B]/95 px-3.5 text-xs font-medium text-[#EDEDED] transition-colors duration-150 hover:bg-[#232325] cursor-pointer sm:right-8"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" strokeWidth={1.5} />
               Close
             </button>
 
@@ -525,19 +512,19 @@ export default function InteractiveRackHero({
                 stepGarment(-1);
               }}
               aria-label="Previous garment"
-              className="relative z-40 mr-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#141416]/85 text-white backdrop-blur-md transition-all hover:border-[#FF5A1F] hover:bg-[#FF5A1F] shadow-charcoal-xl cursor-pointer sm:mr-6 sm:h-12 sm:w-12"
+              className="relative z-40 mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#EDEDED]/15 bg-[#19191B]/95 text-[#EDEDED] transition-colors duration-150 hover:bg-[#232325] cursor-pointer sm:mr-6"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
             </button>
 
             <div
               ref={detailPanelRef}
               onClick={(e) => e.stopPropagation()}
-              className="border-beam-wrap relative z-40 w-full max-w-2xl rounded-3xl p-[1.5px] shadow-[0_34px_95px_-16px_rgba(0,0,0,0.95),0_0_54px_-14px_rgba(255,90,31,0.38)]"
+              className="relative z-40 w-full max-w-2xl overflow-hidden rounded-2xl border border-[#EDEDED]/12 bg-[#19191B] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.85)]"
             >
-              <div className="relative z-10 grid grid-cols-1 items-center overflow-hidden rounded-[22px] bg-[#18181D] sm:grid-cols-12">
+              <div className="grid grid-cols-1 items-center sm:grid-cols-12">
                 {/* Zoomed Cut-Out Garment */}
-                <div className="flex items-center justify-center bg-[radial-gradient(ellipse_at_center,#26262d_0%,#141416_75%)] p-5 sm:col-span-6">
+                <div className="flex items-center justify-center bg-[#141415] p-6 sm:col-span-6">
                   <div
                     ref={detailVisualRef}
                     style={{
@@ -549,55 +536,52 @@ export default function InteractiveRackHero({
                         detailH,
                         activeGarment.clip_path
                       ),
-                      filter:
-                        "drop-shadow(0 28px 36px rgba(0,0,0,0.85)) drop-shadow(0 0 20px rgba(255,90,31,0.22))",
+                      filter: "drop-shadow(0 24px 30px rgba(0,0,0,0.75))",
                     }}
                   />
                 </div>
 
                 {/* Details & Add to Bag */}
-                <div className="flex flex-col justify-between gap-4 p-5 sm:col-span-6 sm:p-6">
+                <div className="flex flex-col justify-between gap-5 p-6 sm:col-span-6">
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[#FF5A1F]">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono text-[#FF5A1F] tabular-nums">
                         {pad2(openIdx + 1)} / {pad2(count)}
                       </span>
-                      <span className="rounded-full bg-[#FF5A1F]/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FF5A1F]">
-                        Rack Drop
+                      <span className="font-mono text-[#85858B]">
+                        Showroom rack
                       </span>
                     </div>
 
-                    <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold leading-tight text-white">
+                    <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-medium leading-tight text-[#EDEDED]">
                       {activeGarment.name}
                     </h2>
-                    <p className="mt-1 text-xs text-zinc-400">
+                    <p className="mt-1 text-xs text-[#A1A1A6]">
                       {activeGarment.fabric}
                     </p>
 
-                    <div className="mt-3 flex items-baseline gap-2.5">
-                      <span className="font-mono text-2xl font-bold text-white">
+                    <div className="mt-3 flex items-baseline gap-2.5 tabular-nums">
+                      <span className="font-mono text-2xl font-medium text-[#EDEDED]">
                         {formatPrice(activeGarment.price)}
                       </span>
-                      <span className="font-mono text-[11px] text-zinc-400">
+                      <span className="text-xs text-[#85858B]">
                         {activeGarment.color_name}
                       </span>
                     </div>
 
-                    <div className="mt-4">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
-                        Select Size
-                      </span>
-                      <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                    <div className="mt-5">
+                      <span className="text-xs text-[#85858B]">Size</span>
+                      <div className="mt-2 grid grid-cols-4 gap-2">
                         {["S", "M", "L", "XL"].map((sz) => (
                           <button
                             key={sz}
                             type="button"
                             onClick={() => setSelectedSize(sz)}
                             className={cn(
-                              "rounded-lg border py-2 font-mono text-xs font-semibold transition-all cursor-pointer",
+                              "h-9 rounded-lg border font-mono text-xs transition-colors duration-150 cursor-pointer",
                               selectedSize === sz
-                                ? "border-[#FF5A1F] bg-[#F7F7F5] text-[#141416]"
-                                : "border-white/12 bg-[#141416] text-zinc-300 hover:border-white/40"
+                                ? "border-[#FF5A1F] bg-[#EDEDED] text-[#141415]"
+                                : "border-[#EDEDED]/10 bg-[#141415] text-[#A1A1A6] hover:border-[#EDEDED]/25 hover:text-[#EDEDED]"
                             )}
                           >
                             {sz}
@@ -610,10 +594,10 @@ export default function InteractiveRackHero({
                   <MagneticButton
                     variant="orange"
                     onClick={() => handleAddRackGarment(activeGarment)}
-                    className="w-full py-3.5"
+                    className="w-full"
                   >
-                    <ShoppingBag className="h-3.5 w-3.5" />
-                    Add to Bag — {formatPrice(activeGarment.price)}
+                    <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
+                    Add to bag — {formatPrice(activeGarment.price)}
                   </MagneticButton>
                 </div>
               </div>
@@ -626,9 +610,9 @@ export default function InteractiveRackHero({
                 stepGarment(1);
               }}
               aria-label="Next garment"
-              className="relative z-40 ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#141416]/85 text-white backdrop-blur-md transition-all hover:border-[#FF5A1F] hover:bg-[#FF5A1F] shadow-charcoal-xl cursor-pointer sm:ml-6 sm:h-12 sm:w-12"
+              className="relative z-40 ml-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#EDEDED]/15 bg-[#19191B]/95 text-[#EDEDED] transition-colors duration-150 hover:bg-[#232325] cursor-pointer sm:ml-6"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </div>
         )}
@@ -637,7 +621,7 @@ export default function InteractiveRackHero({
       {/* Bottom Action Bar */}
       <div
         className={cn(
-          "relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-4 px-4 transition-all duration-500",
+          "relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-3 px-6 transition-opacity duration-300",
           openIdx >= 0 && "pointer-events-none opacity-0"
         )}
       >
@@ -649,15 +633,15 @@ export default function InteractiveRackHero({
               ?.scrollIntoView({ behavior: "smooth" });
           }}
         >
-          Shop Full Collection
-          <ArrowDownRight className="h-4 w-4" />
+          Shop collection
+          <ArrowDownRight className="h-4 w-4" strokeWidth={1.5} />
         </MagneticButton>
 
         <MagneticButton
-          variant="white"
+          variant="ghost"
           onClick={() => openGarment(hoveredIdx >= 0 ? hoveredIdx : 0)}
         >
-          Inspect Hanging Piece
+          Inspect piece
         </MagneticButton>
       </div>
     </section>

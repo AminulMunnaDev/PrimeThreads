@@ -1,31 +1,33 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-charcoal-950: #0e0e10;
-  --color-charcoal-900: #141416;
-  --color-charcoal-850: #1a1a1e;
-  --color-charcoal-800: #212126;
-  --color-charcoal-700: #2c2c33;
-  --color-alabaster: #f7f7f5;
+  --color-charcoal-950: #0f0f10;
+  --color-charcoal-900: #141415;
+  --color-charcoal-850: #19191b;
+  --color-charcoal-800: #232325;
+  --color-charcoal-700: #2e2e32;
+  --color-alabaster: #ededed;
   --color-signal-orange: #ff5a1f;
-  --color-signal-orange-light: #ff7744;
+  --color-signal-orange-light: #e64e17;
   --font-sans: "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-display: "Syne", "Space Grotesk", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
-  /* 60% Charcoal */
-  --bg-charcoal: #141416;
-  --bg-surface: #1b1b1f;
-  --bg-elevated: #232329;
-  /* 30% White */
-  --ink-white: #f7f7f5;
-  --ink-muted: #a1a1aa;
-  --surface-white: #ffffff;
-  /* 10% Signal Orange */
+  /* 60% Graphite-Charcoal neutral ramp */
+  --bg-deepest: #0f0f10;
+  --bg-charcoal: #141415;
+  --bg-surface: #19191b;
+  --bg-elevated: #232325;
+  /* 30% Crisp Alabaster / Three text roles */
+  --ink-white: #ededed;
+  --ink-secondary: #a1a1a6;
+  --ink-muted: #85858b;
+  --hairline: rgba(237, 237, 237, 0.08);
+  /* 10% Signal Orange accent (restrained) */
   --accent-orange: #ff5a1f;
-  --accent-orange-glow: rgba(255, 90, 31, 0.38);
+  --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * {
@@ -52,100 +54,35 @@ body {
   color: #ffffff;
 }
 
-/* Custom architectural scrollbar */
+/* Quiet scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #141416;
+  background: #141415;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2f2f37;
-  border-radius: 999px;
+  background: #2e2e32;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff5a1f;
+  background: #48484f;
 }
 
-/* Subtle film grain for tactile luxury finish */
+/* Decorative noise overlay neutralized (kept class so layout doesn't shift) */
 .noise-overlay {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  display: none;
 }
 
-/* Magic UI inspired animated border beam */
-@keyframes border-beam-spin {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
+/* Quiet hairline frame (replaces spinning conic neon border) */
 .border-beam-wrap {
   position: relative;
   overflow: hidden;
 }
 
-.border-beam-wrap::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 220%;
-  height: 220%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 275deg,
-    #ff5a1f 315deg,
-    #ffffff 340deg,
-    transparent 360deg
-  );
-  animation: border-beam-spin 5.5s linear infinite;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Magic UI Shimmer sweep */
-@keyframes shimmer-sweep {
-  0% {
-    transform: translateX(-120%) skewX(-20deg);
-  }
-  100% {
-    transform: translateX(220%) skewX(-20deg);
-  }
-}
-
+/* Clean button class without shimmer sweep */
 .shimmer-btn {
   position: relative;
-  overflow: hidden;
-}
-
-.shimmer-btn::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 45%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.32),
-    transparent
-  );
-  transform: translateX(-120%) skewX(-20deg);
-  transition: none;
-}
-
-.shimmer-btn:hover::after {
-  animation: shimmer-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Kinetic Marquee */
@@ -161,50 +98,40 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 28s linear infinite;
+  animation: marquee-scroll 34s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-/* Animated Cart Shadow / Glow Ring */
+/* Subtle neutral ring feedback on cart add */
 @keyframes cart-pulse-ring {
   0% {
-    transform: scale(0.92);
-    opacity: 0.9;
-    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.75);
-  }
-  70% {
-    transform: scale(1.22);
-    opacity: 0;
-    box-shadow: 0 0 0 18px rgba(255, 90, 31, 0);
+    transform: scale(1);
+    opacity: 0.7;
+    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.45);
   }
   100% {
-    transform: scale(1.22);
+    transform: scale(1.12);
     opacity: 0;
+    box-shadow: 0 0 0 10px rgba(255, 90, 31, 0);
   }
 }
 
 .cart-pulse {
-  animation: cart-pulse-ring 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cart-pulse-ring 0.45s var(--ease-unslop);
 }
 
-/* Elevated animated shadow utilities */
+/* Neutral surface depth without colored glows */
 .shadow-charcoal-xl {
-  box-shadow:
-    0 24px 60px -16px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.55);
 }
 
 .shadow-orange-glow {
-  box-shadow:
-    0 14px 38px -8px rgba(255, 90, 31, 0.45),
-    0 0 0 1px rgba(255, 90, 31, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .shadow-cart-drawer {
-  box-shadow:
-    -32px 0 90px -12px rgba(0, 0, 0, 0.85),
-    -4px 0 36px -8px rgba(255, 90, 31, 0.16);
+  box-shadow: -24px 0 64px -16px rgba(0, 0, 0, 0.75);
 }
